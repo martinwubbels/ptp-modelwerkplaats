@@ -1,0 +1,41 @@
+{
+  "vragen": [
+    {
+      "id": "BESTAAND_HOOFD",
+      "ouder": "",
+      "soort": "Ja/nee",
+      "vraag": "Wilt u een executeur benoemen?",
+      "antwoorden": "Ja | Nee",
+      "conditie": "",
+      "hulp": "Bestaande hoofdvraag uit Codex."
+    },
+    {
+      "id": "EXECUTEUR_NAAM",
+      "ouder": "BESTAAND_HOOFD",
+      "soort": "Ja/nee",
+      "vraag": "Is de naam van de executeur al bekend?",
+      "antwoorden": "Ja | Nee",
+      "conditie": "BESTAAND_HOOFD = Ja",
+      "hulp": "Nieuwe subvraag."
+    }
+  ],
+  "wijzigingen": [],
+  "matrix": [
+    {
+      "artikel": "1",
+      "type": "KEUZE",
+      "doel": "Executeurbenoeming",
+      "vraag_id": "BESTAAND_HOOFD",
+      "afhankelijkheid": "",
+      "risico": "Laag"
+    }
+  ],
+  "open_punten": [
+    "Bevestig de bestaande Codex-code voor de hoofdvraag.",
+    "Controleer of de nieuwe subvraag correct onder de hergebruikte hoofdvraag hangt."
+  ],
+  "tests": [
+    "Hoofdvraag Ja → subvraag verschijnt.",
+    "Hoofdvraag Nee → geen executeurtekst."
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "vragen": [
+    {
+      "id": "HOOFD",
+      "ouder": "",
+      "soort": "Ja/nee",
+      "vraag": "Is er een partner of echtgenoot?",
+      "antwoorden": "Ja | Nee",
+      "conditie": "",
+      "hulp": "Bepaalt of partnerregeling van toepassing is."
+    },
+    {
+      "id": "PARTNER",
+      "ouder": "HOOFD",
+      "soort": "Ja/nee",
+      "vraag": "Ontvangt de partner het vruchtgebruik?",
+      "antwoorden": "Ja | Nee",
+      "conditie": "HOOFD = Ja",
+      "hulp": "Alleen zichtbaar als er een partner is."
+    }
+  ],
+  "wijzigingen": [
+    {
+      "alinea": 2,
+      "bron": "Artikel 1. De erflater benoemt [naam] tot executeur.",
+      "tekst": "Artikel 1. De erflater benoemt de aangewezen persoon tot executeur.",
+      "reden": "Neutrale formulering zonder placeholder die rechtsgevolg niet wijzigt."
+    }
+  ],
+  "matrix": [
+    {
+      "artikel": "1",
+      "type": "DOSSIERVELD",
+      "doel": "Benoeming executeur",
+      "vraag_id": "",
+      "afhankelijkheid": "",
+      "risico": "Laag"
+    },
+    {
+      "artikel": "Partner",
+      "type": "KEUZE",
+      "doel": "Vruchtgebruik partner",
+      "vraag_id": "PARTNER",
+      "afhankelijkheid": "HOOFD = Ja",
+      "risico": "Medium"
+    }
+  ],
+  "open_punten": [
+    "Bevestig of bestaande PTP-instructies in het model overgenomen moeten worden.",
+    "Controleer man/vrouw-varianten in de partnerregeling."
+  ],
+  "tests": [
+    "Geen partner → alleen executeurbenoeming.",
+    "Partner ja + vruchtgebruik ja → partnerparagraaf verschijnt.",
+    "Partner ja + vruchtgebruik nee → geen vruchtgebruiktekst."
+  ]
+}

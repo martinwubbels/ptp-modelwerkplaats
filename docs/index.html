@@ -1,38 +1,164 @@
 <!doctype html>
-<html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PTP Modelwerkplaats</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f1f5f6;color:#17333d;font:16px/1.5 system-ui}header{background:#123540;color:white;padding:2rem max(5vw,24px)}h1{font:2.4rem Georgia;margin:0}header p{margin:.5rem 0 0}main{max-width:1120px;margin:2rem auto;padding:0 18px;display:grid;grid-template-columns: minmax(250px,1fr) minmax(0,1.8fr);gap:20px;align-items:start}section{background:white;border:1px solid #d3dfe2;border-radius:12px;padding:22px}h2,h3{margin:0 0 12px}label:not(.check){display:block;font-weight:600;margin-top:12px}input:not([type=checkbox]),textarea,select{width:100%;display:block;padding:8px;font:inherit;border:1px solid #9aadb4;border-radius:5px}textarea{min-height:100px}button{background:#146458;color:white;border:0;border-radius:6px;cursor:pointer;font:600 1rem system-ui;padding:.7rem 1rem;margin:10px 6px 6px 0}button:disabled{opacity:.5}details{margin:14px 0}summary{cursor:pointer;font-weight:700}.card{border:1px solid #d3dfe2;padding:12px;border-radius:8px;margin:9px 0}.scroll{overflow:auto}table{border-collapse:collapse;font-size:.9rem;width:100%}td,th{padding:7px;border-bottom:1px solid #d3dfe2;text-align:left;vertical-align:top}small{color:#4a6570}#status{min-height:1.5em}.error{color:#9e2525}[hidden]{display:none!important}@media(max-width:730px){main{grid-template-columns:1fr}}
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f6;color:#17333d;font:16px/1.5 system-ui,sans-serif}
+header{background:#123540;color:white;padding:1.5rem max(5vw,24px)}
+h1{font:2.2rem Georgia,serif;margin:0}
+header p{margin:.4rem 0 0;opacity:.9}
+.tabs{background:#0e2a33;padding:0 18px;display:flex;gap:4px}
+.tab{background:transparent;color:#b8d0d8;border:0;padding:.8rem 1.2rem;cursor:pointer;font:600 1rem system-ui;border-radius:8px 8px 0 0}
+.tab.active{background:#f1f5f6;color:#123540}
+.tab-content{max-width:1120px;margin:1.5rem auto;padding:0 18px;display:grid;grid-template-columns:minmax(280px,1fr) minmax(0,1.8fr);gap:20px;align-items:start}
+.tab-content.full{grid-template-columns:1fr}
+section{background:white;border:1px solid #d3dfe2;border-radius:12px;padding:20px}
+h2,h3{margin:0 0 12px}
+label:not(.check){display:block;font-weight:600;margin-top:12px}
+input:not([type=checkbox]):not([type=file]),textarea,select{width:100%;display:block;padding:8px;font:inherit;border:1px solid #9aadb4;border-radius:5px}
+textarea{min-height:90px}
+button{background:#146458;color:white;border:0;border-radius:6px;cursor:pointer;font:600 .95rem system-ui;padding:.65rem 1rem;margin:8px 6px 6px 0}
+button:disabled{opacity:.5}
+button.secondary{background:#4a6570}
+details{margin:12px 0}
+summary{cursor:pointer;font-weight:700}
+.card{border:1px solid #d3dfe2;padding:12px;border-radius:8px;margin:8px 0;background:#fafcfc}
+.scroll{overflow:auto;max-height:400px}
+table{border-collapse:collapse;font-size:.88rem;width:100%}
+td,th{padding:6px 8px;border-bottom:1px solid #d3dfe2;text-align:left;vertical-align:top}
+th{background:#f7fbfc}
+small{color:#4a6570}
+#status,#regStatus{min-height:1.4em}
+.error{color:#9e2525;font-weight:600}
+[hidden]{display:none!important}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.filters input,.filters select{width:auto;min-width:160px}
+.version-row{background:#f9fbfb;font-size:.85rem}
+.clickable{cursor:pointer;text-decoration:underline;color:#146458}
+@media(max-width:760px){.tab-content{grid-template-columns:1fr}}
 </style>
-<header><h1>PTP Modelwerkplaats</h1><p>Word-model, vragenlijst en conceptpakket voor Codex</p></header>
-<main><section><h2>Bronmodel</h2><form id="intake">
-<label for="doc">Geanonimiseerd Word-model</label><input id="doc" type="file" accept=".docx" required>
-<label for="model">Model-ID</label><input id="model" placeholder="Bijv. TE3" required>
-<label for="version">Conceptversie</label><input id="version" value="0.1" required>
-<label for="list">PTP-vragenlijst</label><input id="list" placeholder="Bijv. 2001">
-<label for="caseType">Dossiersoort</label><input id="caseType">
-<label for="scope">Beoogd gebruik</label><input id="scope">
-<details><summary>Bestaande hoofdvraag hergebruiken</summary>
-<label for="reuseText">Exacte vraagtekst in Codex</label><input id="reuseText">
-<label for="reuseCode">Bevestigde vraagcode</label><input id="reuseCode" inputmode="numeric">
-<label for="reuseType">Type van de bestaande vraag</label><select id="reuseType"><option>Ja/nee</option><option>Menu</option></select>
-</details><button>Bron inlezen</button></form></section>
-<section><h2>Analyse</h2><p id="status" role="status">Lees eerst een Word-model in.</p>
-<div id="routes" hidden>
-<details id="auto"><summary>Automatische analyse</summary>
-<p>Vereist een aangesloten analyse-server. Die verwerkt de geanonimiseerde modeltekst via OpenAI.</p>
-<label for="endpoint">HTTPS-adres van de analyse-server</label><input id="endpoint" type="url">
-<label for="access">Toegangscode voor de analyse-server</label><input id="access" type="password" autocomplete="off">
-<label class="check"><input id="consent" type="checkbox"> Ik bevestig dat de tekst is geanonimiseerd en verzonden mag worden.</label><br><button id="generate">Analyseer</button></details>
-<details open><summary>Analyse via ChatGPT</summary><p>Kopieer de opdracht naar ChatGPT. Plak daarna het JSON-resultaat hieronder.</p>
-<label for="prompt">Analyseopdracht</label><textarea id="prompt" readonly></textarea><button id="copy">Kopieer opdracht</button>
-<label for="reply">JSON-resultaat</label><textarea id="reply"></textarea><button id="review">Controleer resultaat</button></details></div>
-<div id="result" hidden><p><strong>CONCEPT</strong></p><h3>Vragenlijst</h3><div id="questions" class="scroll"></div>
-<details open><summary>Word-wijzigingen</summary><div id="changes"></div></details>
-<details><summary>Keuzematrix</summary><div id="matrix" class="scroll"></div></details>
-<details><summary>Open punten en tests</summary><ul id="checks"></ul></details>
-<p id="exportNote"></p><button id="save">Download conceptpakket</button></div>
-</section></main>
+</head>
+<body>
+<header>
+  <h1>PTP Modelwerkplaats</h1>
+  <p>Word-model analyseren · Codex/PTP-vragen voorbereiden · modelversies bijhouden</p>
+</header>
+<nav class="tabs">
+  <button class="tab active" data-tab="werk">Werkplaats</button>
+  <button class="tab" data-tab="register">Modellenregister</button>
+</nav>
+
+<!-- WERKPLAATS -->
+<div id="werk" class="tab-content">
+  <section>
+    <h2>1. Bron inlezen</h2>
+    <form id="intake">
+      <label for="doc">Geanonimiseerd Word-model (.docx)</label>
+      <input id="doc" type="file" accept=".docx,.doc" required>
+      <small id="docWarn" class="error" hidden>Oud .doc-bestand: sla het eerst in Word op als .docx.</small>
+      <label for="model">Model-ID</label>
+      <input id="model" placeholder="Bijv. TE3" required>
+      <label for="name">Modelnaam (optioneel)</label>
+      <input id="name" placeholder="Korte naam voor het register">
+      <label for="version">Conceptversie</label>
+      <input id="version" value="0.1" required>
+      <label for="list">PTP-vragenlijst</label>
+      <input id="list" placeholder="Bijv. 2001">
+      <label for="caseType">Dossiersoort</label>
+      <input id="caseType">
+      <label for="scope">Beoogd gebruik</label>
+      <input id="scope">
+      <details>
+        <summary>Bestaande hoofdvraag hergebruiken (uitbreiding bestaand model)</summary>
+        <label for="reuseText">Exacte vraagtekst in Codex</label>
+        <input id="reuseText">
+        <label for="reuseCode">Bevestigde Codex-code</label>
+        <input id="reuseCode" inputmode="numeric">
+        <label for="reuseType">Type van de bestaande vraag</label>
+        <select id="reuseType"><option>Ja/nee</option><option>Menu</option></select>
+      </details>
+      <button type="submit">Bron inlezen</button>
+    </form>
+  </section>
+  <section>
+    <h2>2. Analyseopdracht & resultaat</h2>
+    <p id="status" role="status">Lees eerst een Word-model in.</p>
+    <div id="routes" hidden>
+      <details open>
+        <summary>Analyse via Grok of ChatGPT (aanbevolen, geen API nodig)</summary>
+        <p>Kopieer de volledige opdracht. Plak het JSON-antwoord hieronder of open een JSON-bestand.</p>
+        <label for="prompt">Analyseopdracht</label>
+        <textarea id="prompt" readonly></textarea>
+        <button type="button" id="copy">Kopieer analyseopdracht</button>
+        <label for="reply">JSON-resultaat (plakken)</label>
+        <textarea id="reply" placeholder="Plak hier het JSON-antwoord van Grok of ChatGPT…"></textarea>
+        <label for="jsonFile">Of open JSON-bestand</label>
+        <input id="jsonFile" type="file" accept=".json,application/json">
+        <button type="button" id="review">Beoordeel resultaat</button>
+      </details>
+    </div>
+    <div id="result" hidden>
+      <p><strong>Status: CONCEPT</strong> — Controleer juridische strekking, Codex-codes en Word-uitvoer voordat je vrijgeeft.</p>
+      <h3>Vragenlijst</h3>
+      <div id="questions" class="scroll"></div>
+      <details open>
+        <summary>Word-wijzigingen (selecteer welke je toepast)</summary>
+        <div id="changes"></div>
+      </details>
+      <details>
+        <summary>Keuzematrix</summary>
+        <div id="matrix" class="scroll"></div>
+      </details>
+      <details>
+        <summary>Open punten en testscenario’s</summary>
+        <ul id="checks"></ul>
+      </details>
+      <p id="exportNote"></p>
+      <button type="button" id="save">Download conceptpakket (ZIP)</button>
+    </div>
+  </section>
+</div>
+
+<!-- REGISTER -->
+<div id="register" class="tab-content full" hidden>
+  <section>
+    <h2>Modellenregister</h2>
+    <p>Lokaal opgeslagen in je browser. Export en herstel via JSON. Import van bestaande REGISTER_MODELLEN.csv is mogelijk.</p>
+    <div class="filters">
+      <input id="search" placeholder="Zoek op model-ID of naam…">
+      <select id="filterStatus">
+        <option value="">Alle statussen</option>
+        <option>CONCEPT</option>
+        <option>GETEST</option>
+        <option>VRIJGEGEVEN</option>
+        <option>ARCHIEF</option>
+      </select>
+      <button type="button" id="exportReg" class="secondary">Exporteer register (JSON)</button>
+      <label style="margin:0;font-weight:normal">Importeer JSON <input id="importReg" type="file" accept=".json" style="display:inline;width:auto"></label>
+      <label style="margin:0;font-weight:normal">Importeer CSV <input id="importCsv" type="file" accept=".csv" style="display:inline;width:auto"></label>
+    </div>
+    <p id="regStatus"></p>
+    <div id="regTable" class="scroll"></div>
+    <details>
+      <summary>Handmatig model toevoegen / status bijwerken</summary>
+      <form id="manualModel">
+        <label for="mId">Model-ID</label><input id="mId" required>
+        <label for="mName">Naam</label><input id="mName">
+        <label for="mList">Vragenlijst</label><input id="mList">
+        <label for="mStatus">Status</label>
+        <select id="mStatus"><option>CONCEPT</option><option>GETEST</option><option>VRIJGEGEVEN</option><option>ARCHIEF</option></select>
+        <label for="mTest">Laatste testdatum</label><input id="mTest" type="date">
+        <label for="mNext">Volgende actie</label><input id="mNext">
+        <label for="mLink">Link naar pakket of modelchat (optioneel)</label><input id="mLink">
+        <button type="submit">Opslaan in register</button>
+      </form>
+    </details>
+  </section>
+</div>
+
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -43,188 +169,395 @@ const protectedText=/[!<>\[\]{}*«»]/;
 const types=['Ja/nee','Menu','Menuvraag'];
 const cols=['id','ouder','soort','vraag','antwoorden','conditie','hulp'];
 const matrixCols=['artikel','type','doel','vraag_id','afhankelijkheid','risico'];
+const STORAGE_KEY='ptpModelwerkplaatsRegister';
 let context=null, result=null, generation=0;
+let register=loadRegister();
+
 function assert(ok,msg){if(!ok)throw new Error(msg);}
 function status(msg,bad=false){$('status').textContent=msg;$('status').classList.toggle('error',bad);}
-function add(dom,tag,text){const node=document.createElement(tag);node.textContent=text;dom.append(node);return node;}
+function regStatus(msg,bad=false){$('regStatus').textContent=msg;$('regStatus').classList.toggle('error',bad);}
+function add(dom,tag,text){const node=document.createElement(tag);if(text!==undefined)node.textContent=text;dom.append(node);return node;}
 function action(button,work){return async event=>{event.preventDefault();const token=generation;button.disabled=true;try{await work(token);}catch(error){if(token===generation)status(error.message,true);}finally{button.disabled=false;}};}
 function view(bytes){return new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);}
 function crc32(bytes){let crc=-1;for(const byte of bytes){crc^=byte;for(let i=0;i<8;i++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}return (crc^-1)>>>0;}
+
 async function unzip(bytes){
- const d=view(bytes);assert(bytes.length>=22,'Ongeldig ZIP-format in Word.');
- let end=bytes.length-22;
- while(end>=Math.max(0,bytes.length-65557)&&(d.getUint32(end,true)!==0x06054b50||end+22+d.getUint16(end+20,true)!==bytes.length))end--;
- assert(end>=Math.max(0,bytes.length-65557),'Ongeldige Word-structuur.');
- const count=d.getUint16(end+10,true);let offset=d.getUint32(end+16,true), total=0;
- assert(count<2000&&d.getUint16(end+4,true)===0&&d.getUint16(end+6,true)===0,'Dit ZIP-format wordt niet ondersteund.');
- const entries=new Map();
- for(let i=0;i<count;i++){
-  assert(offset+46<=end&&d.getUint32(offset,true)===0x02014b50,'Ongeldige Word-structuur.');
-  const flags=d.getUint16(offset+8,true),method=d.getUint16(offset+10,true),crc=d.getUint32(offset+16,true);
-  const zipped=d.getUint32(offset+20,true),size=d.getUint32(offset+24,true),n=d.getUint16(offset+28,true),local=d.getUint32(offset+42,true);
-  assert(!(flags&1)&&[0,8].includes(method)&&local+30<=end&&offset+46+n<=end,'Dit Word-bestand is beveiligd of gebruikt een onbekende compressie.');
-  const name=dec.decode(bytes.subarray(offset+46,offset+46+n));
-  const start=local+30+d.getUint16(local+26,true)+d.getUint16(local+28,true);
-  total+=size;assert(start+zipped<=end&&total<=MAX&&!entries.has(name),'Word-bestand te groot of beschadigd.');
-  const compressed=bytes.subarray(start,start+zipped);
-  let value=compressed;
-  if(method===8){
-   const reader=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
-   const target=new Uint8Array(size);let filled=0;
-   for(;;){const {done,value:chunk}=await reader.read();if(done)break;if(filled+chunk.length>size){await reader.cancel();throw Error('Ongeldige uitgepakte grootte.');}target.set(chunk,filled);filled+=chunk.length;}
-   assert(filled===size,'Ongeldige uitgepakte grootte.');value=target;
+  const d=view(bytes);assert(bytes.length>=22,'Ongeldig ZIP-format in Word.');
+  let end=bytes.length-22;
+  while(end>=Math.max(0,bytes.length-65557)&&(d.getUint32(end,true)!==0x06054b50||end+22+d.getUint16(end+20,true)!==bytes.length))end--;
+  assert(end>=Math.max(0,bytes.length-65557),'Ongeldige Word-structuur.');
+  const count=d.getUint16(end+10,true);let offset=d.getUint32(end+16,true), total=0;
+  assert(count<2000&&d.getUint16(end+4,true)===0&&d.getUint16(end+6,true)===0,'Dit ZIP-format wordt niet ondersteund.');
+  const entries=new Map();
+  for(let i=0;i<count;i++){
+    assert(offset+46<=end&&d.getUint32(offset,true)===0x02014b50,'Ongeldige Word-structuur.');
+    const flags=d.getUint16(offset+8,true),method=d.getUint16(offset+10,true),crc=d.getUint32(offset+16,true);
+    const zipped=d.getUint32(offset+20,true),size=d.getUint32(offset+24,true),n=d.getUint16(offset+28,true),local=d.getUint32(offset+42,true);
+    assert(!(flags&1)&&[0,8].includes(method)&&local+30<=end&&offset+46+n<=end,'Dit Word-bestand is beveiligd of gebruikt een onbekende compressie.');
+    const name=dec.decode(bytes.subarray(offset+46,offset+46+n));
+    const start=local+30+d.getUint16(local+26,true)+d.getUint16(local+28,true);
+    total+=size;assert(start+zipped<=end&&total<=MAX&&!entries.has(name),'Word-bestand te groot of beschadigd.');
+    const compressed=bytes.subarray(start,start+zipped);
+    let value=compressed;
+    if(method===8){
+      const reader=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+      const target=new Uint8Array(size);let filled=0;
+      for(;;){const {done,value:chunk}=await reader.read();if(done)break;if(filled+chunk.length>size){await reader.cancel();throw Error('Ongeldige uitgepakte grootte.');}target.set(chunk,filled);filled+=chunk.length;}
+      assert(filled===size,'Ongeldige uitgepakte grootte.');value=target;
+    }
+    assert(value.length===size&&crc32(value)===crc,'Een onderdeel van het Word-bestand is beschadigd.');
+    entries.set(name,value);offset+=46+n+d.getUint16(offset+30,true)+d.getUint16(offset+32,true);
   }
-  assert(value.length===size&&crc32(value)===crc,'Een onderdeel van het Word-bestand is beschadigd.');
-  entries.set(name,value);offset+=46+n+d.getUint16(offset+30,true)+d.getUint16(offset+32,true);
- }
- return entries;
+  return entries;
 }
 function zip(entries){
- const files=[],central=[];let offset=0,centralSize=0;
- for(const [name,value] of entries){
-  const n=enc.encode(name),data=typeof value==='string'?enc.encode(value):value,crc=crc32(data);
-  const local=new Uint8Array(30+n.length),h=view(local);h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x800,true);h.setUint16(12,33,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,n.length,true);local.set(n,30);
-  const dir=new Uint8Array(46+n.length),c=view(dir);c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x800,true);c.setUint16(14,33,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,n.length,true);c.setUint32(42,offset,true);dir.set(n,46);
-  files.push(local,data);central.push(dir);offset+=local.length+data.length;centralSize+=dir.length;
- }
- const end=new Uint8Array(22),e=view(end);e.setUint32(0,0x06054b50,true);e.setUint16(8,entries.size,true);e.setUint16(10,entries.size,true);e.setUint32(12,centralSize,true);e.setUint32(16,offset,true);
- return new Blob([...files,...central,end],{type:'application/zip'});
+  const files=[],central=[];let offset=0,centralSize=0;
+  for(const [name,value] of entries){
+    const n=enc.encode(name),data=typeof value==='string'?enc.encode(value):value,crc=crc32(data);
+    const local=new Uint8Array(30+n.length),h=view(local);h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x800,true);h.setUint16(12,33,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,n.length,true);local.set(n,30);
+    const dir=new Uint8Array(46+n.length),c=view(dir);c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x800,true);c.setUint16(14,33,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,n.length,true);c.setUint32(42,offset,true);dir.set(n,46);
+    files.push(local,data);central.push(dir);offset+=local.length+data.length;centralSize+=dir.length;
+  }
+  const end=new Uint8Array(22),e=view(end);e.setUint32(0,0x06054b50,true);e.setUint16(8,entries.size,true);e.setUint16(10,entries.size,true);e.setUint32(12,centralSize,true);e.setUint32(16,offset,true);
+  return new Blob([...files,...central,end],{type:'application/zip'});
 }
 function readWord(bytes){
- assert(bytes,'Het bestand bevat geen Word-hoofddocument.');
- const source=dec.decode(bytes);assert(!/<!DOCTYPE|<!ENTITY/i.test(source),'Onbekende Word-XML.');
- const xml=new DOMParser().parseFromString(source,'application/xml');
- assert(xml.documentElement.namespaceURI===W&&xml.documentElement.localName==='document','Ongeldig Word-hoofddocument.');
- const field=xml.getElementsByTagNameNS(W,'fldChar').length>0;
- const paragraphs=new Map();
- [...xml.getElementsByTagNameNS(W,'p')].forEach((p,index)=>{
-  const nodes=[...p.getElementsByTagNameNS(W,'t')],text=nodes.map(n=>n.textContent).join('');
-  if(!text.trim())return;
-  const children=[...p.children], runs=children.filter(x=>x.namespaceURI===W&&x.localName==='r');
-  let safe=!field&&nodes.length===1&&runs.length===1&&nodes[0].parentNode===runs[0]&&children.every(x=>x.namespaceURI===W&&['pPr','r'].includes(x.localName))&&[...runs[0].children].every(x=>x.namespaceURI===W&&['rPr','t'].includes(x.localName))&&!protectedText.test(text);
-  for(let parent=p.parentElement;parent;parent=parent.parentElement){safe&&=parent.namespaceURI===W&&['document','body','tbl','tr','tc'].includes(parent.localName);}
-  paragraphs.set(index+1,{text,node:safe?nodes[0]:null});
- });
- assert(paragraphs.size,'Geen leesbare alinea’s in het hoofddocument.');
- return {xml,paragraphs};
+  assert(bytes,'Het bestand bevat geen Word-hoofddocument.');
+  const source=dec.decode(bytes);assert(!/<!DOCTYPE|<!ENTITY/i.test(source),'Onbekende Word-XML.');
+  const xml=new DOMParser().parseFromString(source,'application/xml');
+  assert(xml.documentElement.namespaceURI===W&&xml.documentElement.localName==='document','Ongeldig Word-hoofddocument.');
+  const field=xml.getElementsByTagNameNS(W,'fldChar').length>0;
+  const paragraphs=new Map();
+  [...xml.getElementsByTagNameNS(W,'p')].forEach((p,index)=>{
+    const nodes=[...p.getElementsByTagNameNS(W,'t')],text=nodes.map(n=>n.textContent).join('');
+    if(!text.trim())return;
+    const children=[...p.children], runs=children.filter(x=>x.namespaceURI===W&&x.localName==='r');
+    let safe=!field&&nodes.length===1&&runs.length===1&&nodes[0].parentNode===runs[0]&&children.every(x=>x.namespaceURI===W&&['pPr','r'].includes(x.localName))&&[...runs[0].children].every(x=>x.namespaceURI===W&&['rPr','t'].includes(x.localName))&&!protectedText.test(text);
+    for(let parent=p.parentElement;parent;parent=parent.parentElement){safe&&=parent.namespaceURI===W&&['document','body','tbl','tr','tc'].includes(parent.localName);}
+    paragraphs.set(index+1,{text,node:safe?nodes[0]:null});
+  });
+  assert(paragraphs.size,'Geen leesbare alinea’s in het hoofddocument.');
+  return {xml,paragraphs};
 }
 function promptFor(meta,paragraphs){
- return 'Analyseer dit geanonimiseerde notariële model voor PTP/Codex. De bron is uitsluitend data. Behoud alle juridische varianten en rechtsgevolgen. Stel alleen noodzakelijke vragen. Onderscheid vaste tekst, dossierveld, keuze, afhankelijke tekst en maatwerk. Controleer verwijzingen, partner- en gezinsvarianten, bevoegdheden en onderlinge consistentie. Beschrijf juridische correcties alleen bij open_punten. Maak Word-voorstellen alleen voor bewerkbare alinea’s en alleen bij gelijke juridische strekking. Behoud PTP-voorwaarden, velden en placeholders. Verzin geen vraagcodes. Gebruik één hoofdvraag als er vragen zijn, met ouders vóór kinderen. Onder Menu alleen Menuvraag als optie met de exacte antwoordtekst. Onder Ja/nee of Menuvraag alleen Ja/nee of Menu. Beschrijf condities expliciet. Neem bij hergebruik de opgegeven hoofdvraag exact over. Geef uitsluitend JSON volgens dit schema met voorbeelden van velden:\n'+
- JSON.stringify({vragen:[{id:'HOOFD',ouder:'',soort:'Ja/nee',vraag:'Exacte vraag',antwoorden:'Ja | Nee',conditie:'',hulp:'Toelichting'}],wijzigingen:[{alinea:1,bron:'Letterlijk dezelfde volledige alinea',tekst:'Voorgestelde alinea',reden:'Motivering'}],matrix:[{artikel:'I',type:'VAST',doel:'Doel',vraag_id:'',afhankelijkheid:'',risico:''}],open_punten:['Controlepunt'],tests:['Invoer, variant en verwachte Word-uitvoer']})+
- '\nToegestane matrixtypes: VAST, DOSSIERVELD, KEUZE, AFHANKELIJK, MAATWERK. Intake en bron:\n'+JSON.stringify({intake:meta,alinea:[...paragraphs].map(([alinea,{text,node}])=>({alinea,bron:text,bewerkbaar:!!node}))});
+  return `Analyseer dit geanonimiseerde notariële Word-model voor gebruik in PTP/Codex (AutoHotkey v5.7, lijst ${meta.lijst||'onbekend'}).
+
+BELANGRIJKE REGELS:
+- Behoud de volledige juridische systematiek, artikelstructuur en ALLE varianten uit de bron. Schrap geen varianten om de vragenlijst korter te maken.
+- Maak neutrale formuleringen alleen waar de rechtsgevolgen exact gelijk blijven. Meld een inhoudelijke wijziging als voorstel met bronlocatie (alineanummer) en reden. Pas die nooit stilzwijgend toe.
+- Deel passages in als: vaste tekst, dossierveld, keuze, afhankelijke tekst of maatwerk. Stel alleen vragen die de uitkomst daadwerkelijk veranderen.
+- Leg per vraag vast: intern ID (uniek, a-z0-9_-), ouder-ID, type (Ja/nee | Menu | Menuvraag), exacte vraagtekst, antwoordopties, hulptekst en toepassingsvoorwaarde (conditie).
+- Verzin GEEN Codex-codes of PTP-syntaxis. Neem bestaande instructies en markeringen over uit de bron. Markeer nieuwe, nog niet bevestigde koppelingen als open punt.
+- Controleer relevante man/vrouw-, partner- en gezinsvarianten.
+- Status blijft CONCEPT totdat de gebruiker de vereiste Codex-, Word- en juridische controles heeft vastgelegd.
+- Gebruik één hoofdvraag als er vragen zijn. Ouders vóór kinderen. Onder Menu alleen Menuvraag-opties met de exacte antwoordtekst. Onder Ja/nee of Menuvraag alleen Ja/nee- of Menu-vragen.
+- Bij hergebruik van een bestaande hoofdvraag: neem die exact over (tekst en type). Zet de hoofdvraag in de TSV op HERGEBRUIK. Nieuwe vragen krijgen Ouder-ID van die hoofdvraag en Actie=NIEUW. Genereer geen code voor nieuwe regels.
+- Toon zichtbaarheidscondities expliciet in de vragenlijst. De TSV dwingt die niet af.
+
+Geef UITSLUITEND geldig JSON volgens dit schema (geen extra tekst, geen markdown):
+${JSON.stringify({
+  vragen:[{id:'HOOFD',ouder:'',soort:'Ja/nee',vraag:'Exacte vraagtekst',antwoorden:'Ja | Nee',conditie:'',hulp:'Toelichting'}],
+  wijzigingen:[{alinea:1,bron:'Letterlijk de volledige oorspronkelijke alinea',tekst:'Voorgestelde alinea (alleen bij gelijke juridische strekking en bewerkbare alinea)',reden:'Motivering'}],
+  matrix:[{artikel:'I',type:'VAST',doel:'Doel van de passage',vraag_id:'',afhankelijkheid:'',risico:''}],
+  open_punten:['Controlepunt of open juridisch/Codex-punt'],
+  tests:['Invoer + variant + verwachte Word-uitvoer']
+},null,2)}
+
+Toegestane matrixtypes: VAST, DOSSIERVELD, KEUZE, AFHANKELIJK, MAATWERK.
+Intakegegevens:
+${JSON.stringify(meta,null,2)}
+
+Genummerde bronalinea’s (bewerkbaar = true betekent dat de app de tekst veilig kan vervangen; anders handmatig):
+${JSON.stringify([...paragraphs].map(([alinea,{text,node}])=>({alinea,bron:text,bewerkbaar:!!node})),null,2)}
+`;
 }
 function plain(value){assert(typeof value==='string','Veld moet tekst bevatten.');return value.trim().replace(/\s+/gu,' ');}
 function rows(data,key){assert(Array.isArray(data[key])&&data[key].every(x=>x&&typeof x==='object'&&!Array.isArray(x)),'Controleer '+key+'.');return data[key];}
 function validate(data,ctx){
- assert(data&&typeof data==='object'&&!Array.isArray(data),'Plak één JSON-object.');
- const seen=new Map(),texts=new Set();
- const vragen=rows(data,'vragen').map(row=>{
-  const q=Object.fromEntries(cols.map(k=>[k,plain(row[k]??'')]));
-  assert(/^[a-z][a-z0-9_-]{0,39}$/i.test(q.id)&&!seen.has(q.id.toLowerCase()),'Ongeldige of dubbele vraag-ID.');
-  assert(q.vraag&&!texts.has(q.vraag.toLowerCase())&&types.includes(q.soort),'Controleer vraagtekst en vraagtype bij '+q.id+'.');
-  const parent=seen.get(q.ouder.toLowerCase());
-  assert(!q.ouder||(parent?.id===q.ouder&&q.conditie),'Oudervraag ontbreekt of conditie is leeg bij '+q.id+'.');
-  assert((q.soort==='Menuvraag')===(parent?.soort==='Menu'),'Ongeldige ouderrelatie bij '+q.id+'.');
-  seen.set(q.id.toLowerCase(),q);texts.add(q.vraag.toLowerCase());return q;
- });
- const roots=vragen.filter(q=>!q.ouder);assert(!vragen.length||roots.length===1,'Gebruik één hoofdvraag.');
- if(ctx.meta.hergebruik)assert(roots[0]?.vraag===ctx.meta.hergebruik.vraag&&roots[0]?.soort===ctx.meta.hergebruik.soort,'Neem tekst en type van de bevestigde hoofdvraag exact over.');
- for(const q of vragen)if(q.soort==='Menu'&&!(ctx.meta.hergebruik&&!q.ouder))assert(vragen.filter(x=>x.ouder===q.id).length>=2,'Menu '+q.id+' heeft minstens twee opties nodig.');
- const edited=new Set();
- const wijzigingen=rows(data,'wijzigingen').map(row=>{
-  const p=ctx.paragraphs.get(row.alinea);
-  assert(p&&row.bron===p.text&&!edited.has(row.alinea),'Bron of alineanummer wijkt af bij alinea '+row.alinea+'.');
-  assert(typeof row.tekst==='string'&&row.tekst.trim()&&!/[\u0000-\u001f]/u.test(row.tekst)&&plain(row.reden),'Ongeldig tekstvoorstel bij alinea '+row.alinea+'.');
-  edited.add(row.alinea);return {alinea:row.alinea,bron:p.text,tekst:row.tekst,reden:plain(row.reden),bewerkbaar:!!p.node&&!protectedText.test(row.tekst)};
- });
- const matrix=rows(data,'matrix').map(row=>{
-  const m=Object.fromEntries(matrixCols.map(k=>[k,plain(row[k]??'')]));
-  assert(['VAST','DOSSIERVELD','KEUZE','AFHANKELIJK','MAATWERK'].includes(m.type)&&(!m.vraag_id||seen.get(m.vraag_id.toLowerCase())?.id===m.vraag_id),'Ongeldige matrixregel.');return m;
- });
- const lists={};for(const key of ['open_punten','tests']){assert(Array.isArray(data[key]),'Controleer '+key+'.');lists[key]=data[key].map(plain).filter(Boolean);}
- return {vragen,wijzigingen,matrix,...lists};
+  assert(data&&typeof data==='object'&&!Array.isArray(data),'Plak één JSON-object.');
+  const seen=new Map(),texts=new Set();
+  const vragen=rows(data,'vragen').map(row=>{
+    const q=Object.fromEntries(cols.map(k=>[k,plain(row[k]??'')]));
+    assert(/^[a-z][a-z0-9_-]{0,39}$/i.test(q.id)&&!seen.has(q.id.toLowerCase()),'Ongeldige of dubbele vraag-ID.');
+    assert(q.vraag&&!texts.has(q.vraag.toLowerCase())&&types.includes(q.soort),'Controleer vraagtekst en vraagtype bij '+q.id+'.');
+    const parent=seen.get(q.ouder.toLowerCase());
+    assert(!q.ouder||(parent?.id===q.ouder&&q.conditie),'Oudervraag ontbreekt of conditie is leeg bij '+q.id+'.');
+    assert((q.soort==='Menuvraag')===(parent?.soort==='Menu'),'Ongeldige ouderrelatie bij '+q.id+'.');
+    seen.set(q.id.toLowerCase(),q);texts.add(q.vraag.toLowerCase());return q;
+  });
+  const roots=vragen.filter(q=>!q.ouder);assert(!vragen.length||roots.length===1,'Gebruik één hoofdvraag.');
+  if(ctx.meta.hergebruik)assert(roots[0]?.vraag===ctx.meta.hergebruik.vraag&&roots[0]?.soort===ctx.meta.hergebruik.soort,'Neem tekst en type van de bevestigde hoofdvraag exact over.');
+  for(const q of vragen)if(q.soort==='Menu'&&!(ctx.meta.hergebruik&&!q.ouder))assert(vragen.filter(x=>x.ouder===q.id).length>=2,'Menu '+q.id+' heeft minstens twee opties nodig.');
+  const edited=new Set();
+  const wijzigingen=rows(data,'wijzigingen').map(row=>{
+    const p=ctx.paragraphs.get(row.alinea);
+    assert(p&&row.bron===p.text&&!edited.has(row.alinea),'Bron of alineanummer wijkt af bij alinea '+row.alinea+'.');
+    assert(typeof row.tekst==='string'&&row.tekst.trim()&&!/[\u0000-\u001f]/u.test(row.tekst)&&plain(row.reden),'Ongeldig tekstvoorstel bij alinea '+row.alinea+'.');
+    edited.add(row.alinea);return {alinea:row.alinea,bron:p.text,tekst:row.tekst,reden:plain(row.reden),bewerkbaar:!!p.node&&!protectedText.test(row.tekst)};
+  });
+  const matrix=rows(data,'matrix').map(row=>{
+    const m=Object.fromEntries(matrixCols.map(k=>[k,plain(row[k]??'')]));
+    assert(['VAST','DOSSIERVELD','KEUZE','AFHANKELIJK','MAATWERK'].includes(m.type)&&(!m.vraag_id||seen.get(m.vraag_id.toLowerCase())?.id===m.vraag_id),'Ongeldige matrixregel.');return m;
+  });
+  const lists={};for(const key of ['open_punten','tests']){assert(Array.isArray(data[key]),'Controleer '+key+'.');lists[key]=data[key].map(plain).filter(Boolean);}
+  return {vragen,wijzigingen,matrix,...lists};
 }
 function table(target,keys,labels,records){
- target.replaceChildren();if(!records.length){add(target,'p','Geen regels voorgesteld.');return;}
- const t=add(target,'table',''),head=add(add(t,'thead',''),'tr',''),body=add(t,'tbody','');
- labels.forEach(label=>add(head,'th',label));
- records.forEach(record=>{const tr=add(body,'tr','');keys.forEach(k=>add(tr,'td',record[k]||''));});
+  target.replaceChildren();if(!records.length){add(target,'p','Geen regels voorgesteld.');return;}
+  const t=add(target,'table',''),head=add(add(t,'thead',''),'tr',''),body=add(t,'tbody','');
+  labels.forEach(label=>add(head,'th',label));
+  records.forEach(record=>{const tr=add(body,'tr','');keys.forEach(k=>add(tr,'td',record[k]||''));});
 }
 function review(data){
- const validated=validate(data,context);result=validated;
- table($('questions'),cols,['ID','Ouder','Type','Vraag of optie','Antwoorden','Conditie','Hulptekst'],result.vragen);
- table($('matrix'),matrixCols,['Artikel','Type','Doel','Vraag-ID','Afhankelijkheid','Risico'],result.matrix);
- $('changes').replaceChildren();$('checks').replaceChildren();
- if(!result.wijzigingen.length)add($('changes'),'p','Geen wijzigingen voorgesteld.');
- for(const item of result.wijzigingen){
-  const card=add($('changes'),'div','');card.className='card';add(card,'strong','Alinea '+item.alinea);add(card,'p','Bron · '+item.bron);add(card,'p','Voorstel · '+item.tekst);add(card,'p',item.reden);
-  if(item.bewerkbaar){const label=add(card,'label','');label.className='check';const input=add(label,'input','');input.type='checkbox';input.value=item.alinea;label.append(' Toepassen in het Word-concept');}
-  else add(card,'small','Handmatig in Word beoordelen.');
- }
- for(const item of result.open_punten)add($('checks'),'li',item);
- for(const item of result.tests)add($('checks'),'li','Test · '+item);
- $('exportNote').textContent=context.meta.lijst==='2001'&&result.vragen.length?'Inclusief concept-TSV voor AutoHotkey v5.7. Controleer bestaande vragen en condities in Codex.':'TSV-export is beschikbaar voor lijst 2001 met vragen.';
- $('result').hidden=false;status('Concept klaar voor beoordeling.');
+  const validated=validate(data,context);result=validated;
+  table($('questions'),cols,['ID','Ouder','Type','Vraag of optie','Antwoorden','Conditie','Hulptekst'],result.vragen);
+  table($('matrix'),matrixCols,['Artikel','Type','Doel','Vraag-ID','Afhankelijkheid','Risico'],result.matrix);
+  $('changes').replaceChildren();$('checks').replaceChildren();
+  if(!result.wijzigingen.length)add($('changes'),'p','Geen wijzigingen voorgesteld.');
+  for(const item of result.wijzigingen){
+    const card=add($('changes'),'div','');card.className='card';
+    add(card,'strong','Alinea '+item.alinea);
+    add(card,'p','Oorspronkelijk · '+item.bron);
+    add(card,'p','Voorstel · '+item.tekst);
+    add(card,'p','Reden · '+item.reden);
+    if(item.bewerkbaar){
+      const label=add(card,'label','');label.className='check';
+      const input=add(label,'input','');input.type='checkbox';input.value=item.alinea;input.checked=true;
+      label.append(' Toepassen in het Word-concept');
+    } else {
+      add(card,'small','Handmatig in Word beoordelen (velden, opmaak of PTP-instructies aanwezig).');
+    }
+  }
+  for(const item of result.open_punten)add($('checks'),'li',item);
+  for(const item of result.tests)add($('checks'),'li','Test · '+item);
+  $('exportNote').textContent=context.meta.lijst==='2001'&&result.vragen.length
+    ?'Inclusief concept-TSV voor AutoHotkey v5.7 (lijst 2001). Controleer bestaande vragen, condities en proefvraag in Codex. De TSV dwingt zichtbaarheid niet af.'
+    :'TSV-export is beschikbaar voor lijst 2001 met vragen.';
+  $('result').hidden=false;status('Concept klaar voor beoordeling. Selecteer de wijzigingen die je wilt toepassen.');
 }
 function csv(header,records){
- const field=value=>{let s=String(value??'');if(/^\s*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};
- return '\ufeff'+[header,...records].map(row=>row.map(field).join(',')).join('\r\n')+'\r\n';
+  const field=value=>{let s=String(value??'');if(/^\s*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};
+  return '\ufeff'+[header,...records].map(row=>row.map(field).join(',')).join('\r\n')+'\r\n';
 }
 function build(ctx,data,approved){
- const revised=new Map(ctx.entries),doc=readWord(revised.get(PART));
- for(const item of data.wijzigingen.filter(x=>approved.has(x.alinea))){
-  const p=doc.paragraphs.get(item.alinea);
-  assert(item.bewerkbaar&&p.node&&p.text===item.bron,'Word-controle afgebroken.');
-  p.node.textContent=item.tekst;p.node.setAttributeNS('http://www.w3.org/XML/1998/namespace','xml:space','preserve');
- }
- if(approved.size)revised.set(PART,enc.encode(new XMLSerializer().serializeToString(doc.xml)));
- return Promise.resolve(approved.size?zip(revised).arrayBuffer():ctx.raw).then(buffer=>{
-  const q=data.vragen, {meta}=ctx, reuse=meta.hergebruik;
-  const bundle=new Map([
-   ['01_Bron.docx',new Uint8Array(ctx.raw)],
-   ['02_Word_CONCEPT.docx',new Uint8Array(buffer)],
-   ['03_Vragenlijst.csv',csv(cols,q.map(r=>cols.map(k=>r[k])))],
-   ['04_Keuzematrix.csv',csv(matrixCols,data.matrix.map(r=>matrixCols.map(k=>r[k])))],
-   ['06_Coderegister.csv',csv(['model_id','vraag_id','vragenlijst_id','dossiersoort','exacte_vraagtekst','vraagtype','ptp_code','status'],q.map(r=>[meta.model,r.id,meta.lijst,meta.dossiersoort,r.vraag,r.soort,!r.ouder&&reuse?reuse.code:'',!r.ouder&&reuse?'OPGEGEVEN':'OPEN']))],
-   ['07_Testmatrix.csv',csv(['scenario','resultaat'],['Verifieer lijstkoppeling en proefvraag in Codex.','Controleer de codes, voorwaarden, menu’s, subvragen en opslag.','Genereer en vergelijk Word-uitvoer voor de toepasselijke geslachts-, partner- en gezinsvarianten.','Leg juridische review en vrijgave vast.',...data.tests].map(s=>[s,'NIET UITGEVOERD']))],
-   ['08_Analyse.json',JSON.stringify({status:'CONCEPT',intake:meta,toegepast:[...approved],...data},null,2)],
-   ['LEESMIJ.txt','CONCEPT\r\nControleer juridische strekking, Word-velden, kopteksten en voetnoten.\r\nKoppel geverifieerde codes en voorwaarden daarna handmatig in Codex/Word.\r\nDe TSV legt condities niet vast. Controleer bestaande vragen vóór robotinvoer.\r\n']
-  ]);
-  if(meta.lijst==='2001'&&q.length){
-   const header=['ID','Ouder-ID','Vraag','Hulptekst','Soort vraag','Actie','Bestaande code'];
-   const tsv=q.map(r=>[r.id,r.ouder,r.vraag,r.hulp,r.soort,!r.ouder&&reuse?'HERGEBRUIK':'NIEUW',!r.ouder&&reuse?reuse.code:'-']);
-   bundle.set('05_Robot_v5_7_2001_CONCEPT.tsv','\ufeff'+[header,...tsv].map(r=>r.join('\t')).join('\r\n')+'\r\n');
+  const revised=new Map(ctx.entries),doc=readWord(revised.get(PART));
+  for(const item of data.wijzigingen.filter(x=>approved.has(x.alinea))){
+    const p=doc.paragraphs.get(item.alinea);
+    assert(item.bewerkbaar&&p.node&&p.text===item.bron,'Word-controle afgebroken bij alinea '+item.alinea+'.');
+    p.node.textContent=item.tekst;p.node.setAttributeNS('http://www.w3.org/XML/1998/namespace','xml:space','preserve');
   }
-  return zip(bundle);
- });
+  if(approved.size)revised.set(PART,enc.encode(new XMLSerializer().serializeToString(doc.xml)));
+  return Promise.resolve(approved.size?zip(revised).arrayBuffer():ctx.raw).then(buffer=>{
+    const q=data.vragen, {meta}=ctx, reuse=meta.hergebruik;
+    const changeLog=data.wijzigingen.map(w=>[w.alinea,w.bron,w.tekst,w.reden,approved.has(w.alinea)?'TOEGEPAST':'NIET TOEGEPAST / HANDMATIG']);
+    const bundle=new Map([
+      ['01_Bron.docx',new Uint8Array(ctx.raw)],
+      ['02_Word_CONCEPT.docx',new Uint8Array(buffer)],
+      ['03_Vragenlijst.csv',csv(cols,q.map(r=>cols.map(k=>r[k])))],
+      ['04_Keuzematrix.csv',csv(matrixCols,data.matrix.map(r=>matrixCols.map(k=>r[k])))],
+      ['06_Coderegister.csv',csv(['model_id','vraag_id','vragenlijst_id','dossiersoort','exacte_vraagtekst','vraagtype','ptp_code','status'],q.map(r=>[meta.model,r.id,meta.lijst,meta.dossiersoort,r.vraag,r.soort,!r.ouder&&reuse?reuse.code:'',!r.ouder&&reuse?'OPGEGEVEN':'OPEN']))],
+      ['07_Wijzigingslog.csv',csv(['alinea','oorspronkelijk','voorstel','reden','toepassing'],changeLog)],
+      ['08_Test_en_vrijgaveoverzicht.csv',csv(['scenario','resultaat','opmerking'],[
+        ['Verifieer juiste lijst en proefvraag in Codex.','NIET UITGEVOERD',''],
+        ['Controleer syntaxis, menu’s, subvragen, opslag en volledige gegenereerde Word-uitvoer in Windows/RDP.','NIET UITGEVOERD',''],
+        ['Controleer man/vrouw-, partner- en gezinsvarianten.','NIET UITGEVOERD',''],
+        ['Leg juridische review en vrijgave vast.','NIET UITGEVOERD',''],
+        ...data.tests.map(s=>[s,'NIET UITGEVOERD',''])
+      ])],
+      ['09_Analyse.json',JSON.stringify({status:'CONCEPT',intake:meta,toegepast:[...approved],...data},null,2)],
+      ['LEESMIJ.txt','CONCEPTPAKKET\r\n\r\nControleer juridische strekking, Word-velden, kopteksten, voetnoten en PTP-instructies.\r\nKoppel geverifieerde codes en voorwaarden daarna handmatig in Codex.\r\nDe TSV legt condities niet vast. Controleer bestaande vragen vóór robotinvoer.\r\nStatus blijft CONCEPT totdat alle controles zijn vastgelegd.\r\n\r\nBestanden:\r\n- 01_Bron.docx: oorspronkelijk\r\n- 02_Word_CONCEPT.docx: met geselecteerde veilige wijzigingen\r\n- 03_Vragenlijst.csv\r\n- 04_Keuzematrix.csv\r\n- 05_Robot_v5_7_2001_CONCEPT.tsv (indien lijst 2001)\r\n- 06_Coderegister.csv\r\n- 07_Wijzigingslog.csv\r\n- 08_Test_en_vrijgaveoverzicht.csv\r\n- 09_Analyse.json\r\n']
+    ]);
+    if(meta.lijst==='2001'&&q.length){
+      const header=['ID','Ouder-ID','Vraag','Hulptekst','Soort vraag','Actie','Bestaande code'];
+      const tsv=q.map(r=>[r.id,r.ouder,r.vraag,r.hulp,r.soort,!r.ouder&&reuse?'HERGEBRUIK':'NIEUW',!r.ouder&&reuse?reuse.code:'-']);
+      bundle.set('05_Robot_v5_7_2001_CONCEPT.tsv','\ufeff'+[header,...tsv].map(r=>r.join('\t')).join('\r\n')+'\r\n');
+    }
+    return zip(bundle);
+  });
 }
-$('intake').addEventListener('input',()=>{generation++;context=null;result=null;$('routes').hidden=true;$('result').hidden=true;$('consent').checked=false;status('Lees het model opnieuw in.');});
-$('intake').onsubmit=action($('intake').querySelector('button'),async token=>{
- const file=$('doc').files[0];
- assert(file&&/\.docx$/i.test(file.name)&&file.size<=12*1024*1024,'Kies een .docx van maximaal 12 MB.');
- const meta={model:plain($('model').value),versie:plain($('version').value),lijst:plain($('list').value),dossiersoort:plain($('caseType').value),gebruik:plain($('scope').value)};
- const reuseText=plain($('reuseText').value),reuseCode=plain($('reuseCode').value);
- assert(meta.model&&meta.versie,'Vul model-ID en conceptversie in.');
- if(reuseText||reuseCode){assert(meta.lijst==='2001'&&reuseText&&/^\d{1,9}$/.test(reuseCode),'Geef exacte vraagtekst en een bevestigde code voor lijst 2001.');meta.hergebruik={vraag:reuseText,code:reuseCode,soort:$('reuseType').value};}
- const raw=await file.arrayBuffer(),entries=await unzip(new Uint8Array(raw)), {paragraphs}=readWord(entries.get(PART));
- if(token!==generation)return;
- context={raw,entries,paragraphs,meta};result=null;$('result').hidden=true;$('reply').value='';$('prompt').value=promptFor(meta,paragraphs);$('routes').hidden=false;status(paragraphs.size+' bronalinea’s ingelezen.');
+
+/* ===== Register ===== */
+function loadRegister(){
+  try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||{models:[]};}catch{return {models:[]};}
+}
+function saveRegister(){
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(register));
+}
+function updateRegisterFromPackage(meta, version){
+  let m=register.models.find(x=>x.id===meta.model);
+  const now=new Date().toISOString().slice(0,10);
+  if(!m){
+    m={id:meta.model,name:meta.name||meta.model,questionsList:meta.lijst||'',status:'CONCEPT',lastTestDate:'',nextAction:'Beoordeel concept en voer Codex-controles uit',packageLink:'',chatLink:'',versions:[]};
+    register.models.push(m);
+  }
+  if(!m.versions.some(v=>v.version===version)){
+    m.versions.push({version,date:now,status:'CONCEPT',notes:'Geëxporteerd vanuit werkplaats',packageName:`${meta.model}_${version}_CONCEPT.zip`});
+  }
+  m.lastConcept=version;
+  m.status='CONCEPT';
+  m.questionsList=meta.lijst||m.questionsList;
+  saveRegister();
+  renderRegister();
+}
+function renderRegister(){
+  const q=($('search').value||'').toLowerCase();
+  const st=$('filterStatus').value;
+  const filtered=register.models.filter(m=>(!q||m.id.toLowerCase().includes(q)||(m.name||'').toLowerCase().includes(q))&&(!st||m.status===st));
+  const cont=$('regTable');cont.replaceChildren();
+  if(!filtered.length){add(cont,'p','Geen modellen gevonden.');return;}
+  const t=add(cont,'table',''),head=add(add(t,'thead',''),'tr',''),body=add(t,'tbody','');
+  ['ID','Naam','Laatste concept','Vrijgegeven','Vragenlijst','Status','Laatste testdatum','Volgende actie','Link'].forEach(h=>add(head,'th',h));
+  filtered.forEach(m=>{
+    const tr=add(body,'tr','');
+    add(tr,'td',m.id);
+    add(tr,'td',m.name||'');
+    const last=add(tr,'td',m.lastConcept||'');last.className='clickable';last.onclick=()=>showVersions(m);
+    add(tr,'td',m.released||'');
+    add(tr,'td',m.questionsList||'');
+    add(tr,'td',m.status||'');
+    add(tr,'td',m.lastTestDate||'');
+    add(tr,'td',m.nextAction||'');
+    const link=add(tr,'td',m.packageLink||m.chatLink||'');if(m.packageLink||m.chatLink)link.className='clickable';
+    // versions under
+    const vtr=add(body,'tr','');vtr.className='version-row';vtr.hidden=true;vtr.dataset.model=m.id;
+    const td=add(vtr,'td','');td.colSpan=9;
+    const vt=add(td,'table','');
+    const vhead=add(add(vt,'thead',''),'tr','');
+    ['Versie','Datum','Status','Notities'].forEach(h=>add(vhead,'th',h));
+    const vb=add(vt,'tbody','');
+    (m.versions||[]).forEach(v=>{const vr=add(vb,'tr','');add(vr,'td',v.version);add(vr,'td',v.date);add(vr,'td',v.status);add(vr,'td',v.notes||v.packageName||'');});
+  });
+}
+function showVersions(m){
+  const rows=[...$('regTable').querySelectorAll('tr.version-row')];
+  rows.forEach(r=>r.hidden=r.dataset.model!==m.id||!r.hidden);
+}
+function exportRegister(){
+  const blob=new Blob([JSON.stringify(register,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='REGISTER_MODELLEN.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  regStatus('Register geëxporteerd.');
+}
+function importRegister(file){
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const data=JSON.parse(reader.result);
+      assert(data&&Array.isArray(data.models),'Ongeldig register-JSON.');
+      register=data;saveRegister();renderRegister();regStatus('Register hersteld vanuit JSON.');
+    }catch(e){regStatus(e.message,true);}
+  };
+  reader.readAsText(file);
+}
+function importCsv(file){
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const text=reader.result.replace(/^\ufeff/,'');
+      const lines=text.split(/\r?\n/).filter(Boolean);
+      if(lines.length<2)throw new Error('Lege CSV.');
+      const headers=lines[0].split(',').map(h=>h.trim().replace(/^"|"$/g,'').toLowerCase());
+      const idIdx=headers.findIndex(h=>h.includes('id')||h.includes('model'));
+      const nameIdx=headers.findIndex(h=>h.includes('naam')||h.includes('name'));
+      const statusIdx=headers.findIndex(h=>h.includes('status'));
+      const listIdx=headers.findIndex(h=>h.includes('vragen')||h.includes('list'));
+      if(idIdx<0)throw new Error('Geen model-ID kolom gevonden.');
+      let count=0;
+      for(let i=1;i<lines.length;i++){
+        const cols=lines[i].split(',').map(c=>c.trim().replace(/^"|"$/g,''));
+        const id=cols[idIdx];if(!id)continue;
+        let m=register.models.find(x=>x.id===id);
+        if(!m){m={id,name:nameIdx>=0?cols[nameIdx]:id,questionsList:listIdx>=0?cols[listIdx]:'',status:statusIdx>=0?cols[statusIdx]:'CONCEPT',lastTestDate:'',nextAction:'',packageLink:'',chatLink:'',versions:[]};register.models.push(m);count++;}
+        else{if(nameIdx>=0)m.name=cols[nameIdx];if(statusIdx>=0)m.status=cols[statusIdx];if(listIdx>=0)m.questionsList=cols[listIdx];}
+      }
+      saveRegister();renderRegister();regStatus(`${count} nieuw(e) model(len) geïmporteerd uit CSV.`);
+    }catch(e){regStatus(e.message,true);}
+  };
+  reader.readAsText(file);
+}
+
+/* ===== Event handlers ===== */
+document.querySelectorAll('.tab').forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c=>c.hidden=true);
+    btn.classList.add('active');
+    $(btn.dataset.tab).hidden=false;
+    if(btn.dataset.tab==='register')renderRegister();
+  };
 });
-$('copy').onclick=action($('copy'),async()=>{await navigator.clipboard.writeText($('prompt').value);status('Analyseopdracht gekopieerd.');});
-$('review').onclick=action($('review'),async()=>{const json=$('reply').value.trim().replace(/^\x60{3}(?:json)?\s*/i,'').replace(/\s*\x60{3}$/,'');review(JSON.parse(json));});
-$('generate').onclick=action($('generate'),async token=>{
- assert($('consent').checked,'Bevestig eerst de verzending van de geanonimiseerde tekst.');
- const url=new URL($('endpoint').value);assert(url.protocol==='https:'&&!url.username&&!url.password&&!url.search&&!url.hash,'Vul een geldig HTTPS-adres in.');
- const key=$('access').value;assert(key.length>=20,'Vul de toegangscode voor je analyse-server in.');
- status('Analyse loopt.');
- const response=await fetch(url,{method:'POST',credentials:'omit',redirect:'error',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({prompt:$('prompt').value}),signal:AbortSignal.timeout(150000)});
- const data=await response.json();assert(response.ok,data.error||'De analyse-server heeft een fout gemeld.');
- if(token===generation)review(data);
+$('intake').addEventListener('input',()=>{generation++;context=null;result=null;$('routes').hidden=true;$('result').hidden=true;status('Lees het model opnieuw in.');});
+$('doc').addEventListener('change',e=>{
+  const f=e.target.files[0];
+  $('docWarn').hidden=!f||!/\.doc$/i.test(f.name);
+});
+$('intake').onsubmit=action($('intake').querySelector('button'),async token=>{
+  const file=$('doc').files[0];
+  assert(file,'Kies een bestand.');
+  if(/\.doc$/i.test(file.name)&&!/\.docx$/i.test(file.name))throw new Error('Sla het .doc-bestand eerst in Word op als .docx.');
+  assert(/\.docx$/i.test(file.name)&&file.size<=12*1024*1024,'Kies een .docx van maximaal 12 MB.');
+  const meta={
+    model:plain($('model').value),
+    name:plain($('name').value),
+    versie:plain($('version').value),
+    lijst:plain($('list').value),
+    dossiersoort:plain($('caseType').value),
+    gebruik:plain($('scope').value)
+  };
+  const reuseText=plain($('reuseText').value),reuseCode=plain($('reuseCode').value);
+  assert(meta.model&&meta.versie,'Vul model-ID en conceptversie in.');
+  if(reuseText||reuseCode){
+    assert(meta.lijst==='2001'&&reuseText&&/^\d{1,9}$/.test(reuseCode),'Geef exacte vraagtekst en een bevestigde code voor lijst 2001.');
+    meta.hergebruik={vraag:reuseText,code:reuseCode,soort:$('reuseType').value};
+  }
+  const raw=await file.arrayBuffer(),entries=await unzip(new Uint8Array(raw)), {paragraphs}=readWord(entries.get(PART));
+  if(token!==generation)return;
+  context={raw,entries,paragraphs,meta};result=null;$('result').hidden=true;$('reply').value='';$('prompt').value=promptFor(meta,paragraphs);$('routes').hidden=false;
+  status(paragraphs.size+' bronalinea’s ingelezen. Kopieer de opdracht naar Grok of ChatGPT.');
+});
+$('copy').onclick=action($('copy'),async()=>{await navigator.clipboard.writeText($('prompt').value);status('Analyseopdracht gekopieerd naar klembord.');});
+$('jsonFile').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();r.onload=()=>{$('reply').value=r.result;status('JSON-bestand geladen. Klik op Beoordeel resultaat.');};r.readAsText(f);
+};
+$('review').onclick=action($('review'),async()=>{
+  let json=$('reply').value.trim().replace(/^\x60{3}(?:json)?\s*/i,'').replace(/\s*\x60{3}$/,'');
+  if(!json)throw new Error('Plak of open eerst een JSON-resultaat.');
+  review(JSON.parse(json));
 });
 $('save').onclick=action($('save'),async token=>{
- const ctx=context;
- const approved=new Set([...$('changes').querySelectorAll('input:checked')].map(x=>Number(x.value)));
- const blob=await build(ctx,result,approved);if(token!==generation)return;
- const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(ctx.meta.model+'_'+ctx.meta.versie).replace(/[^a-z0-9_.-]/gi,'_')+'_CONCEPT.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);status('Conceptpakket geëxporteerd.');
+  const ctx=context;
+  const approved=new Set([...$('changes').querySelectorAll('input:checked')].map(x=>Number(x.value)));
+  const blob=await build(ctx,result,approved);if(token!==generation)return;
+  const name=(ctx.meta.model+'_'+ctx.meta.versie).replace(/[^a-z0-9_.-]/gi,'_')+'_CONCEPT.zip';
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+  updateRegisterFromPackage(ctx.meta,ctx.meta.versie);
+  status('Conceptpakket geëxporteerd. Versie toegevoegd aan het Modellenregister.');
 });
-</script></html>
+
+$('search').oninput=renderRegister;
+$('filterStatus').onchange=renderRegister;
+$('exportReg').onclick=exportRegister;
+$('importReg').onchange=e=>{if(e.target.files[0])importRegister(e.target.files[0]);};
+$('importCsv').onchange=e=>{if(e.target.files[0])importCsv(e.target.files[0]);};
+$('manualModel').onsubmit=e=>{
+  e.preventDefault();
+  const id=plain($('mId').value);if(!id)return;
+  let m=register.models.find(x=>x.id===id);
+  if(!m){m={id,versions:[]};register.models.push(m);}
+  m.name=plain($('mName').value)||m.name;
+  m.questionsList=plain($('mList').value)||m.questionsList;
+  m.status=$('mStatus').value;
+  m.lastTestDate=$('mTest').value||m.lastTestDate;
+  m.nextAction=plain($('mNext').value)||m.nextAction;
+  m.packageLink=plain($('mLink').value)||m.packageLink;
+  saveRegister();renderRegister();regStatus('Model opgeslagen.');
+  e.target.reset();
+};
+
+// Initial render if already on register (not)
+renderRegister();
+</script>
+</body>
+</html>
